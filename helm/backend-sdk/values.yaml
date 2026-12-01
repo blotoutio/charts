@@ -129,3 +129,6 @@ priorityClassName: ""
 
 # Spread replicas across nodes (soft: ScheduleAnyway).
 spreadAcrossNodes: true
+
+# Kubernetes Secrets loaded as env vars (e.g. backend-sdk-secrets with REDIS_PASSWORD).
+envFromSecrets: []
