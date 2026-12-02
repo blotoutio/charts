@@ -28,9 +28,14 @@ spec:
         {{- if .Values.worker.podLabels }}
           {{- include "airbyte.tplvalues.render" (dict "value" .Values.worker.podLabels "context" $) | nindent 8 }}
         {{- end }}
-      {{- if .Values.worker.podAnnotations }}
+      {{- if or .Values.worker.podAnnotations .Values.global.featureFlags.configfile.flags }}
       annotations:
+        {{- if .Values.global.featureFlags.configfile.flags }}
+        checksum/feature-flags: {{ toYaml .Values.global.featureFlags.configfile.flags | sha256sum }}
+        {{- end }}
+        {{- if .Values.worker.podAnnotations }}
         {{- include "airbyte.tplvalues.render" (dict "value" .Values.worker.podAnnotations "context" $) | nindent 8 }}
+        {{- end }}
       {{- end }}
     spec:
       serviceAccountName: {{ default .Values.worker.serviceAccountName (include "airbyte.effectiveServiceAccountName" .) }}
@@ -209,6 +214,11 @@ spec:
           mountPath: {{ include "airbyte.storage.gcs.credentialsJsonPath" . | dir }}
           readOnly: true
         {{- end }}
+        {{- if .Values.global.featureFlags.configfile.flags }}
+        - name: feature-flags
+          mountPath: {{ include "airbyte.featureFlags.configfile.path" . | dir }}
+          readOnly: true
+        {{- end }}
         {{- if .Values.worker.extraVolumeMounts }}
 {{- toYaml .Values.worker.extraVolumeMounts | nindent 8 }}
         {{- end }}
@@ -230,6 +240,11 @@ spec:
           items:
             - key: {{ include "airbyte.storage.gcs.credentialsJson.secretKey" . }}
               path: "gcp.json"
+      {{- end }}
+      {{- if .Values.global.featureFlags.configfile.flags }}
+      - name: feature-flags
+        configMap:
+          name: {{ .Release.Name }}-airbyte-feature-flags
       {{- end }}
       {{- if .Values.worker.extraVolumes }}
 {{- toYaml .Values.worker.extraVolumes | nindent 6 }}

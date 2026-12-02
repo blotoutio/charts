@@ -297,10 +297,10 @@ global:
       mainContainer:
         cpu:
           request: "250m"
-          limit: "8"
+          limit: "6"
         memory:
-          request: "1Gi"
-          limit: "5Gi"
+          request: "500Mi"
+          limit: "7Gi"
       check:
         cpu: {}
         memory: {}
@@ -310,10 +310,10 @@ global:
       replication:
         cpu:
           request: "250m"
-          limit: "8"
+          limit: "6"
         memory:
-          request: "1Gi"
-          limit: "3Gi"
+          request: "500Mi"
+          limit: "7Gi"
       sidecar:
         cpu: {}
         memory: {}
@@ -327,7 +327,13 @@ global:
     secretName: ""
     client: configfile
 
-    configfile: {}
+    configfile:
+      # Rendered to a ConfigMap and mounted into server and worker at FEATURE_FLAG_PATH (default /etc/launchdarkly/flags.yml).
+      flags:
+        # Fail (and retry) a sync when the source sends nothing for heartbeat-max-seconds-between-messages
+        # (3h default) instead of hanging until syncJobMaxTimeoutDays.
+        - name: heartbeat.failSync
+          serve: true
 
     #launchdarkly:
     #  key: ""

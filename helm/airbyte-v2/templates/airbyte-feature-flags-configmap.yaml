@@ -1,0 +1,13 @@
+{{- if and (eq (include "airbyte.featureFlags.client" .) "configfile") .Values.global.featureFlags.configfile.flags }}
+# Feature-flag file read by server and worker (ConfigFileClient at FEATURE_FLAG_PATH).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-airbyte-feature-flags
+  labels:
+    {{- include "airbyte.labels" . | nindent 4 }}
+data:
+  {{ include "airbyte.featureFlags.configfile.path" . | base }}: |
+    flags:
+      {{- toYaml .Values.global.featureFlags.configfile.flags | nindent 6 }}
+{{- end }}

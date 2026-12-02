@@ -32,9 +32,14 @@ spec:
         {{- if .Values.server.podLabels }}
           {{- include "airbyte.tplvalues.render" (dict "value" .Values.server.podLabels "context" $) | nindent 8 }}
         {{- end }}
-      {{- if .Values.server.podAnnotations }}
+      {{- if or .Values.server.podAnnotations .Values.global.featureFlags.configfile.flags }}
       annotations:
+        {{- if .Values.global.featureFlags.configfile.flags }}
+        checksum/feature-flags: {{ toYaml .Values.global.featureFlags.configfile.flags | sha256sum }}
+        {{- end }}
+        {{- if .Values.server.podAnnotations }}
         {{- include "airbyte.tplvalues.render" (dict "value" .Values.server.podAnnotations "context" $) | nindent 8 }}
+        {{- end }}
       {{- end }}
     spec:
       serviceAccountName: {{ default .Values.server.serviceAccountName (include "airbyte.effectiveServiceAccountName" .) }}
@@ -225,6 +230,11 @@ spec:
           mountPath: {{ include "airbyte.storage.gcs.credentialsJsonPath" . | dir }}
           readOnly: true
         {{- end }}
+        {{- if .Values.global.featureFlags.configfile.flags }}
+        - name: feature-flags
+          mountPath: {{ include "airbyte.featureFlags.configfile.path" . | dir }}
+          readOnly: true
+        {{- end }}
 
         {{- if .Values.server.extraVolumeMounts }}
           {{ toYaml .Values.server.extraVolumeMounts | nindent 8 }}
@@ -253,6 +263,11 @@ spec:
       - name: airbyte-yml-volume
         secret:
           secretName: {{ .Release.Name }}-airbyte-yml
+      {{- end }}
+      {{- if .Values.global.featureFlags.configfile.flags }}
+      - name: feature-flags
+        configMap:
+          name: {{ .Release.Name }}-airbyte-feature-flags
       {{- end }}
       {{- if .Values.server.extraVolumes }}
       {{ toYaml .Values.server.extraVolumes | nindent 6 }}
