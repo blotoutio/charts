@@ -25,6 +25,9 @@ spec:
     metadata:
       labels:
         airbyte: server
+      annotations:
+        # Keep cluster-autoscaler from removing this pod's node: a move means a PVC detach wait and API downtime.
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
     spec:
       {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
