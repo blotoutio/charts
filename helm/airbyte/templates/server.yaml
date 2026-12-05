@@ -18,6 +18,9 @@ metadata:
   name: airbyte-server
 spec:
   replicas: 1
+  # The config PVC is ReadWriteOnce: stop the old pod before starting the new one.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       airbyte: server
